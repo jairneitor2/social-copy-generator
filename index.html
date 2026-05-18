@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Copy Generator — AI-powered</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f7f6f2;
+      --surface: #ffffff;
+      --surface2: #f0ede6;
+      --border: rgba(0,0,0,0.1);
+      --border-strong: rgba(0,0,0,0.2);
+      --text: #1a1916;
+      --text-muted: #6b6860;
+      --text-faint: #9e9b94;
+      --accent: #1a1916;
+      --accent-bg: #1a1916;
+      --accent-text: #f7f6f2;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 20px 80px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+      max-width: 560px;
+    }
+
+    .badge-top {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--surface2);
+      border: 0.5px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 4px 14px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    h1 span { color: var(--text-muted); }
+
+    .subtitle {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      width: 100%;
+      max-width: 640px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .field { margin-bottom: 16px; }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--bg);
+      border: 0.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.15s;
+      appearance: none;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6860' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .platforms {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .plat-btn {
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 0.5px solid var(--border-strong);
+      background: transparent;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.15s;
+    }
+
+    .plat-btn:hover { background: var(--surface2); }
+
+    .plat-btn.active {
+      background: var(--accent-bg);
+      border-color: var(--accent-bg);
+      color: var(--accent-text);
+    }
+
+    .gen-btn {
+      width: 100%;
+      padding: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--accent-bg);
+      color: var(--accent-text);
+      margin-top: 4px;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .gen-btn:hover { opacity: 0.88; }
+    .gen-btn:active { transform: scale(0.99); }
+    .gen-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .output-section { width: 100%; max-width: 640px; margin-top: 24px; }
+
+    .output-label {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .copy-card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .copy-card-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ver-badge {
+      font-size: 11px;
+      font-weight: 500;
+      font-family: 'DM Mono', monospace;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface2);
+      color: var(--text-muted);
+      border: 0.5px solid var(--border);
+    }
+
+    .plat-badge {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .copy-text {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .copy-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .action-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: var(--radius-sm);
+      border: 0.5px solid var(--border-strong);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .action-btn:hover { background: var(--surface2); }
+
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.65s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    footer {
+      margin-top: 56px;
+      font-size: 12px;
+      color: var(--text-faint);
+      text-align: center;
+    }
+
+    footer a { color: var(--text-faint); text-decoration: underline; }
+
+    @media (max-width: 480px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      body { padding: 32px 16px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="badge-top">✦ Powered by Claude AI</div>
+    <h1>Social Copy <span>Generator</span></h1>
+    <p class="subtitle">Genera 3 versiones de copy listas para publicar en segundos. Solo dime el tema, la plataforma y el tono.</p>
+  </header>
+
+  <div class="card">
+    <div class="field">
+      <div class="field-label">Plataforma</div>
+      <div class="platforms" id="platforms">
+        <button class="plat-btn active" data-p="Instagram">Instagram</button>
+        <button class="plat-btn" data-p="LinkedIn">LinkedIn</button>
+        <button class="plat-btn" data-p="X / Twitter">X / Twitter</button>
+        <button class="plat-btn" data-p="TikTok">TikTok</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <div class="field-label">Producto o tema</div>
+        <input type="text" id="topic" placeholder="ej. lanzamiento de app, café orgánico…" />
+      </div>
+      <div class="field">
+        <div class="field-label">Tono</div>
+        <select id="tone">
+          <option>Inspiracional</option>
+          <option>Profesional</option>
+          <option>Divertido</option>
+          <option>Urgente</option>
+          <option>Educativo</option>
+          <option>Conversacional</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">Objetivo del post</div>
+      <input type="text" id="goal" placeholder="ej. generar engagement, vender, conseguir seguidores…" />
+    </div>
+
+    <button class="gen-btn" id="genBtn" onclick="generate()">✦ Generar copy</button>
+  </div>
+
+  <div class="output-section" id="outputSection" style="display:none;">
+    <div class="output-label">Versiones generadas</div>
+    <div id="cards"></div>
+  </div>
+
+  <footer>
+    Construido con <a href="https://claude.ai" target="_blank">Claude AI</a> · Anthropic API
+  </footer>
+
+  <script>
+    let activePlatform = 'Instagram';
+
+    document.querySelectorAll('.plat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.plat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activePlatform = btn.dataset.p;
+      });
+    });
+
+    function platBadgeStyle(p) {
+      if (p.includes('Instagram')) return 'background:#fceef6;color:#a01060;';
+      if (p.includes('LinkedIn')) return 'background:#e8f0fb;color:#0a5ec7;';
+      if (p.includes('X')) return 'background:#e8f4fe;color:#0f6fa3;';
+      if (p.includes('TikTok')) return 'background:#f0eefa;color:#5b2ca8;';
+      return '';
+    }
+
+    async function generate() {
+      const topic = document.getElementById('topic').value.trim();
+      const tone = document.getElementById('tone').value;
+      const goal = document.getElementById('goal').value.trim();
+      const btn = document.getElementById('genBtn');
+
+      if (!topic) { document.getElementById('topic').focus(); return; }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Generando…';
+
+      const prompt = `Eres un experto en marketing de contenidos y copywriting para redes sociales.
+
+Genera 3 versiones de copy para ${activePlatform} sobre: "${topic}".
+Tono: ${tone}.
+Objetivo: ${goal || 'generar engagement'}.
+
+Reglas:
+- Cada versión diferente en estructura y enfoque
+- Emojis apropiados para la plataforma
+- 5-7 hashtags relevantes al final
+- Adapta longitud: Instagram ≤2200 chars, LinkedIn ≤3000, X/Twitter ≤280 chars, TikTok: corto y directo
+- Creativo, evita frases genéricas
+
+Responde SOLO en JSON válido sin texto extra ni backticks:
+{"copies":[{"version":"A","text":"..."},{"version":"B","text":"..."},{"version":"C","text":"..."}]}`;
+
+      try {
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'claude-sonnet-4-20250514',
+            max_tokens: 1000,
+            messages: [{ role: 'user', content: prompt }]
+          })
+        });
+        const data = await res.json();
+        const raw = data.content.map(i => i.text || '').join('');
+        const clean = raw.replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(clean);
+
+        const cards = document.getElementById('cards');
+        cards.innerHTML = '';
+
+        parsed.copies.forEach((c, i) => {
+          const div = document.createElement('div');
+          div.className = 'copy-card';
+          div.innerHTML = `
+            <div class="copy-card-header">
+              <span class="ver-badge">Ver. ${c.version}</span>
+              <span class="plat-badge" style="${platBadgeStyle(activePlatform)}">${activePlatform}</span>
+            </div>
+            <div class="copy-text" id="ct-${i}">${c.text}</div>
+            <div class="copy-actions">
+              <button class="action-btn" onclick="copyText(${i}, this)">Copiar texto</button>
+            </div>
+          `;
+          cards.appendChild(div);
+        });
+
+        document.getElementById('outputSection').style.display = 'block';
+        document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      } catch(e) {
+        alert('Error al generar. Revisa tu conexión e intenta de nuevo.');
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = '✦ Generar de nuevo';
+    }
+
+    function copyText(i, btn) {
+      const t = document.getElementById('ct-' + i).innerText;
+      navigator.clipboard.writeText(t).then(() => {
+        btn.textContent = '✓ Copiado';
+        setTimeout(() => btn.textContent = 'Copiar texto', 1800);
+      });
+    }
+  </script>
+</body>
+</html>
